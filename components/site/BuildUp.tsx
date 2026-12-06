@@ -36,7 +36,7 @@ export default function BuildUp() {
   }
 
   return (
-    <div ref={ref} className="relative h-[260vh]">
+    <div ref={ref} className="relative h-[220vh]">
       <div className="sticky top-0 flex h-screen items-center">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-8 md:grid-cols-[0.85fr_1.15fr]">
           <Steps active={step} />

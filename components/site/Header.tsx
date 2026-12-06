@@ -8,6 +8,7 @@ import { BUSINESS } from '@/lib/catalog';
 
 const NAV = [
   { href: '/#services', label: 'Services' },
+  { href: '/#ideas', label: 'Ideas' },
   { href: '/#process', label: 'Process' },
   { href: '/gallery', label: 'Our work' },
   { href: '/#faq', label: 'FAQ' },
