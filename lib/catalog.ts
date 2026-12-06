@@ -23,7 +23,7 @@ export interface Service {
   long: string;
   points: string[];
   group: 'install' | 'bath';
-  /** Photo for the card and page; renders sit on a soft background instead of filling. */
+  /** Placeholder render shown until the owner uploads photos for this service in the gallery. */
   image: string;
   render?: boolean;
 }
@@ -37,7 +37,8 @@ export const SERVICES: Service[] = [
     long: 'A kitchen is only as good as its install. We set every box plumb, level and in plane, scribe fillers and panels to the walls you actually have, and adjust every door and drawer until the reveals run straight down the whole run. Demo, layout, set, trim-out and final adjustment are all done by one crew.',
     points: ['Demo & haul-away', 'Layout from your plan', 'Cabinet set & leveling', 'Panels, fillers & crown', 'Hardware & door alignment', 'Final walkthrough'],
     group: 'install',
-    image: '/img/kitchen-bright.jpg',
+    image: '/img/render-kitchen.webp',
+    render: true,
   },
   {
     key: 'cabinet-installation',
@@ -47,7 +48,8 @@ export const SERVICES: Service[] = [
     long: 'Frameless European boxes, face-frame, RTA flat-pack or fully assembled: we assemble, hang and adjust them all. Uppers go into studs on a ledger, bases get leveled off the high point, and every soft-close hinge and slide is tuned before we leave.',
     points: ['Frameless & face-frame', 'Flat-pack assembly', 'Uppers, talls & islands', 'Scribing to uneven walls', 'Soft-close adjustment', 'Garage & laundry systems'],
     group: 'install',
-    image: '/img/kitchen-install.jpg',
+    image: '/img/render-single.webp',
+    render: true,
   },
   {
     key: 'floating-shelves',
@@ -57,7 +59,8 @@ export const SERVICES: Service[] = [
     long: 'Floating shelves only look effortless when the hard part is hidden. We locate studs or add blocking, set concealed steel brackets dead level, and sleeve the shelf so it sits tight to the wall with no droop. We can also prep for under-shelf LED channels.',
     points: ['Hidden steel brackets', 'Stud & blocking anchoring', 'Laser-level alignment', 'LED channel prep', 'Kitchen, bath & living'],
     group: 'install',
-    image: '/img/kitchen-warm.jpg',
+    image: '/img/render-single-o.webp',
+    render: true,
   },
   {
     key: 'bathroom-vanities',
@@ -78,7 +81,8 @@ export const SERVICES: Service[] = [
     long: 'Media walls, fireplace surrounds and living-room built-ins installed as one piece. We mount the TV, run power and low-voltage in-wall where code allows, and line up the cabinetry, shelving and panels so the whole wall reads as one clean unit.',
     points: ['Built-in media walls', 'TV mounting', 'In-wall cable routing', 'Fireplace surrounds', 'Floating consoles'],
     group: 'install',
-    image: '/img/hero-kitchen.jpg',
+    image: '/img/render-closet-o.webp',
+    render: true,
   },
   {
     key: 'tile',
@@ -88,7 +92,8 @@ export const SERVICES: Service[] = [
     long: 'Good tile starts with what goes under it. We flatten and waterproof the substrate, plan the layout so cuts land where they should, and set large-format, mosaic or subway tile with tight, consistent joints. Shower walls, pans, floors and kitchen backsplashes.',
     points: ['Shower walls & pans', 'Floors & large format', 'Kitchen backsplash', 'Waterproofing systems', 'Niches & benches'],
     group: 'bath',
-    image: '/img/bath-vanity.jpg',
+    image: '/img/render-vanity.webp',
+    render: true,
   },
   {
     key: 'bathroom-renovation',
@@ -98,7 +103,8 @@ export const SERVICES: Service[] = [
     long: 'One crew from demo to the final walkthrough: layout changes, plumbing, waterproofing, tile, vanity, glass, lighting and paint. You get a clear scope and price up front, a schedule you can plan around, and a bathroom that is built to last.',
     points: ['Demo to finish', 'Tub-to-shower conversions', 'Plumbing & fixtures', 'Waterproofing & tile', 'Glass, paint & trim', 'One point of contact'],
     group: 'bath',
-    image: '/img/bath-powder.jpg',
+    image: '/img/render-vanity-o.webp',
+    render: true,
   },
   {
     key: 'closets-built-ins',

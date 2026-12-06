@@ -53,3 +53,13 @@ editor, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 Import the repo, set the variables from `.env.example` (at minimum `DASHBOARD_PASSWORD`,
 `SESSION_SECRET`, the Supabase pair, `PARTNER_API_KEY`, `NEXT_PUBLIC_SITE_URL`), deploy,
 and point the domain at it.
+
+## Gallery
+
+Owner → Dashboard → **Gallery**: drag in photos (resized in the browser), tag each with a service, caption it, star it, reorder or delete it.
+
+- Starred photo → top of the home page. Photos tagged with a service → that service's card and page.
+- All photos → `/gallery`. The home page gallery section stays hidden until there's at least one photo.
+- Until then the site shows SolidHauz cabinet renders.
+
+Storage: run `supabase/migrations/0002_gallery.sql`. It creates the `gallery_photos` table and a public `gallery` storage bucket. Without Supabase (dev), files go to `.data/uploads`.

@@ -18,6 +18,9 @@ export default function Dashboard({ emailReady, partnerReady }: { emailReady: bo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>('pipeline');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'quotes') setTab('quotes');
+  }, []);
   const [view, setView] = useState<View>('board');
   const [q, setQ] = useState('');
   const [source, setSource] = useState<'all' | 'website' | 'solidhauz' | 'manual'>('all');
@@ -112,6 +115,7 @@ export default function Dashboard({ emailReady, partnerReady }: { emailReady: bo
                 {t}
               </button>
             ))}
+            <Link href="/dashboard/gallery" className="rounded-full px-3.5 py-1.5 text-[13px] font-medium text-ink-2 transition-all hover:text-ink">Gallery</Link>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <Link href="/" target="_blank" className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink sm:inline-flex">

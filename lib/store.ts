@@ -23,7 +23,7 @@ const now = () => new Date().toISOString();
 export const newToken = () => randomBytes(18).toString('base64url');
 
 let sb: SupabaseClient | null = null;
-function supabase(): SupabaseClient | null {
+export function supabase(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {

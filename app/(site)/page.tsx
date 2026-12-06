@@ -5,12 +5,16 @@ import BuildUp from '@/components/site/BuildUp';
 import QuoteForm from '@/components/site/QuoteForm';
 import Reveal from '@/components/site/Reveal';
 import { FlameMark } from '@/components/site/Flame';
+import Shot from '@/components/site/Shot';
 import { BUSINESS, SERVICES } from '@/lib/catalog';
+import { listPhotosSafe, photoFor } from '@/lib/gallery';
+
+export const revalidate = 60;
 
 const FEATURED = [
-  { title: 'Kitchens', body: 'Full installs, from bare walls to the final door adjustment.', image: '/img/kitchen-bright.jpg', href: '/services/kitchen-installation' },
-  { title: 'Bathrooms', body: 'Vanities, tile and full renovations, waterproofed properly.', image: '/img/bath-powder.jpg', href: '/services/bathroom-renovation' },
-  { title: 'Cabinets & built-ins', body: 'Laundry, garage, closets, shelving and media walls.', image: '/img/kitchen-install.jpg', href: '/services/cabinet-installation' },
+  { title: 'Kitchens', body: 'Full installs, from bare walls to the final door adjustment.', render: '/img/render-kitchen.webp', services: ['kitchen-installation'], href: '/services/kitchen-installation' },
+  { title: 'Bathrooms', body: 'Vanities, tile and full renovations, waterproofed properly.', render: '/img/render-vanity.webp', services: ['bathroom-renovation', 'bathroom-vanities', 'tile'], href: '/services/bathroom-renovation' },
+  { title: 'Cabinets & built-ins', body: 'Laundry, garage, closets, shelving and media walls.', render: '/img/render-closet.webp', services: ['cabinet-installation', 'closets-built-ins', 'entertainment-centers', 'floating-shelves'], href: '/services/cabinet-installation' },
 ];
 
 const PROCESS = [
@@ -26,14 +30,6 @@ const STANDARDS = [
   { icon: Sparkles, title: 'We leave it clean', body: 'Floors protected while we work and swept when we go. You come home to a finished room.' },
 ];
 
-const GALLERY = [
-  { src: '/img/hero-kitchen.jpg', alt: 'Dark wood kitchen with fluted island', className: 'sm:col-span-2 sm:row-span-2' },
-  { src: '/img/bath-vanity.jpg', alt: 'Tiled bathroom with floating vanity', className: '' },
-  { src: '/img/kitchen-warm.jpg', alt: 'Warm kitchen with hex tile and open shelving', className: '' },
-  { src: '/img/kitchen-taupe.jpg', alt: 'Taupe kitchen cabinetry', className: 'sm:row-span-2' },
-  { src: '/img/bath-powder.jpg', alt: 'Powder room with lit floating vanity', className: '' },
-  { src: '/img/kitchen-bright.jpg', alt: 'Bright white kitchen', className: '' },
-];
 
 const FAQ = [
   { q: 'Do you supply the cabinets?', a: 'We install what you buy (big-box, online flat-pack or custom), and we install for SolidHauz, who build custom cabinetry. If you have not chosen yet, we are happy to point you in the right direction.' },
@@ -43,7 +39,11 @@ const FAQ = [
   { q: 'What does the quote include?', a: 'Every line of labor and material, the deposit to hold your date, and what is excluded. No surprises after we start.' },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const photos = await listPhotosSafe();
+  const hero = photos.find((p) => p.featured) ?? null;
+  const gallery = [...photos.filter((p) => p.featured && p !== hero), ...photos.filter((p) => !p.featured)].slice(0, 6);
+
   return (
     <>
       {/* Hero */}
@@ -80,9 +80,7 @@ export default function Home() {
 
           <div className="animate-rise relative [animation-delay:120ms]">
             <div className="animate-glow absolute -inset-6 -z-10 rounded-[40px] bg-[radial-gradient(ellipse_at_60%_70%,rgba(234,88,12,0.18),transparent_65%)] blur-2xl" />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] sm:aspect-[5/5.4]">
-              <Image src="/img/hero-kitchen.jpg" alt="A finished kitchen with dark fluted wood cabinetry" fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-            </div>
+            <Shot photo={hero} render="/img/render-kitchen.webp" alt="A finished kitchen run" priority pad="p-6 sm:p-10" sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/5] rounded-[28px] sm:aspect-[5/5.4]" />
             <div className="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-[0_20px_40px_-20px_rgba(28,25,23,0.35)] backdrop-blur md:-left-6">
               <FlameMark className="h-7 w-7" />
               <div>
@@ -106,9 +104,14 @@ export default function Home() {
             {FEATURED.map((f, i) => (
               <Reveal key={f.title} delay={i * 0.08}>
                 <Link href={f.href} className="group block">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-bone">
-                    <Image src={f.image} alt={f.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-                  </div>
+                  <Shot
+                    photo={f.services.map((k) => photoFor(photos, k)).find(Boolean)}
+                    render={f.render}
+                    alt={f.title}
+                    hover
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="aspect-[4/5] rounded-[22px]"
+                  />
                   <div className="mt-4 flex items-start justify-between gap-4">
                     <div>
                       <h3 className="text-[19px] font-medium">{f.title}</h3>
@@ -146,9 +149,7 @@ export default function Home() {
           <Reveal className="md:sticky md:top-28">
             <p className="text-[13px] font-medium text-ember">How it works</p>
             <h2 className="mt-3 font-serif text-[40px] leading-[1.05] sm:text-[52px]">Simple, from the first call.</h2>
-            <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[22px]">
-              <Image src="/img/planning.jpg" alt="Planning a cabinet layout" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
-            </div>
+            <p className="mt-5 max-w-sm text-[16px] leading-relaxed text-ink-2">No pressure and no surprises. You always know what happens next and what it costs.</p>
           </Reveal>
           <ol className="md:pt-24">
             {PROCESS.map((p, i) => (
@@ -198,22 +199,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Gallery */}
-      <section id="work" className="scroll-mt-20 border-t border-line bg-white py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <Reveal>
-            <p className="text-[13px] font-medium text-ember">The kind of work we do</p>
-            <h2 className="mt-3 max-w-xl font-serif text-[40px] leading-[1.05] sm:text-[52px]">Rooms that feel finished.</h2>
-          </Reveal>
-          <div className="mt-12 grid auto-rows-[220px] gap-4 sm:auto-rows-[240px] sm:grid-cols-3">
-            {GALLERY.map((g, i) => (
-              <Reveal key={g.src} delay={i * 0.05} className={`group relative overflow-hidden rounded-[20px] bg-bone ${g.className}`}>
-                <Image src={g.src} alt={g.alt} fill sizes="(min-width: 640px) 40vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-              </Reveal>
-            ))}
+      {/* Gallery: only once there are photos to show. */}
+      {gallery.length > 0 && (
+        <section id="work" className="scroll-mt-20 border-t border-line bg-white py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <Reveal className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-[13px] font-medium text-ember">Our work</p>
+                <h2 className="mt-3 max-w-xl font-serif text-[40px] leading-[1.05] sm:text-[52px]">Rooms that feel finished.</h2>
+              </div>
+              <Link href="/gallery" className="inline-flex items-center gap-1.5 text-[15px] font-medium hover:text-ember">See all photos <ArrowRight className="h-4 w-4" /></Link>
+            </Reveal>
+            <div className="mt-12 grid auto-rows-[220px] gap-4 sm:auto-rows-[240px] sm:grid-cols-3">
+              {gallery.map((g, i) => (
+                <Reveal key={g.id} delay={i * 0.05} className={`group relative overflow-hidden rounded-[20px] bg-bone ${i === 0 && gallery.length >= 4 ? 'sm:col-span-2 sm:row-span-2' : ''}`}>
+                  <Image src={g.url} alt={g.caption || 'A finished job'} fill sizes="(min-width: 640px) 40vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-20 border-t border-line py-24">

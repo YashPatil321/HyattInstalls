@@ -5,7 +5,11 @@ import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import QuoteForm from '@/components/site/QuoteForm';
 import Reveal from '@/components/site/Reveal';
+import Shot from '@/components/site/Shot';
 import { BUSINESS, SERVICES, serviceByKey } from '@/lib/catalog';
+import { listPhotosSafe, photoFor } from '@/lib/gallery';
+
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.key }));
@@ -21,6 +25,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const s = serviceByKey((await params).slug);
   if (!s) notFound();
   const others = SERVICES.filter((x) => x.key !== s.key).slice(0, 3);
+  const photos = await listPhotosSafe();
+  const mine = photos.filter((p) => p.service === s.key);
 
   return (
     <>
@@ -35,8 +41,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               Get a quote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </a>
           </div>
-          <div className={`animate-rise relative aspect-[4/4.4] overflow-hidden rounded-[28px] [animation-delay:120ms] ${s.render ? 'bg-bone' : ''}`}>
-            <Image src={s.image} alt={s.title} fill priority sizes="(min-width: 768px) 50vw, 100vw" className={s.render ? 'object-contain p-10' : 'object-cover'} />
+          <div className="animate-rise [animation-delay:120ms]">
+            <Shot photo={mine[0]} render={s.image} alt={s.title} priority pad="p-10" sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[4/4.4] rounded-[28px]" />
           </div>
         </div>
       </section>
@@ -59,6 +65,24 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
+      {mine.length > 1 && (
+        <section className="border-t border-line py-20">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-serif text-[36px] leading-tight sm:text-[44px]">Recent {s.short.toLowerCase()} work</h2>
+              <Link href={`/gallery?service=${s.key}`} className="inline-flex items-center gap-1.5 text-[15px] font-medium hover:text-ember">See all <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              {mine.slice(1, 7).map((p) => (
+                <div key={p.id} className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-bone">
+                  <Image src={p.url} alt={p.caption || s.title} fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section id="quote" className="scroll-mt-20 border-t border-line bg-bone py-20">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
@@ -78,9 +102,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {others.map((o) => (
               <Link key={o.key} href={`/services/${o.key}`} className="group">
-                <div className={`relative aspect-[4/3] overflow-hidden rounded-[18px] ${o.render ? 'bg-bone' : ''}`}>
-                  <Image src={o.image} alt={o.title} fill sizes="(min-width: 640px) 33vw, 100vw" className={`transition-transform duration-700 group-hover:scale-[1.03] ${o.render ? 'object-contain p-6' : 'object-cover'}`} />
-                </div>
+                <Shot photo={photoFor(photos, o.key)} render={o.image} alt={o.title} hover pad="p-6" sizes="(min-width: 640px) 33vw, 100vw" className="aspect-[4/3] rounded-[18px]" />
                 <p className="mt-3 flex items-center justify-between text-[16px] font-medium">
                   {o.title} <ArrowRight className="h-4 w-4 text-ink-3 transition-all group-hover:translate-x-0.5 group-hover:text-ember" />
                 </p>
