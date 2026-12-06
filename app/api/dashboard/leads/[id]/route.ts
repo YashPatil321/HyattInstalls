@@ -33,7 +33,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   // Timeline: say what changed in plain words.
   if (patch.stage && patch.stage !== lead.stage) {
     await addEvent(id, 'stage', `Moved to ${stageLabel(String(patch.stage))}${patch.stage === 'lost' && patch.lost_reason ? ` — ${patch.lost_reason}` : ''}`, 'owner');
-    await syncToSolidhauz(updated, 'stage_changed', note);
+    await syncToSolidhauz(updated, 'stage_changed');
   }
   if ('value_cents' in patch && patch.value_cents !== lead.value_cents) {
     await addEvent(id, 'update', `Job value set to ${money(patch.value_cents as number | null)}`, 'owner');
