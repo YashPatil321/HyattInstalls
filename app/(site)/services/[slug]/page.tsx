@@ -1,11 +1,10 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
-import Embers from '@/components/site/Embers';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import QuoteForm from '@/components/site/QuoteForm';
 import Reveal from '@/components/site/Reveal';
-import { SERVICE_ICONS } from '@/components/site/icons';
 import { BUSINESS, SERVICES, serviceByKey } from '@/lib/catalog';
 
 export function generateStaticParams() {
@@ -21,53 +20,73 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const s = serviceByKey((await params).slug);
   if (!s) notFound();
-  const Icon = SERVICE_ICONS[s.key];
-  const others = SERVICES.filter((x) => x.key !== s.key).slice(0, 4);
+  const others = SERVICES.filter((x) => x.key !== s.key).slice(0, 3);
 
   return (
     <>
-      <section className="grain relative overflow-hidden pt-16">
-        <div className="animate-heat absolute -right-32 -top-48 -z-10 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(255,138,61,0.2),transparent_68%)]" />
-        <Embers className="absolute inset-0 h-full w-full" density={0.6} intensity={0.75} />
-        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-14 sm:px-8 sm:pt-20">
-          <Link href="/#services" className="inline-flex items-center gap-1.5 text-[13.5px] text-ink-2 hover:text-ink"><ArrowLeft className="h-4 w-4" /> All services</Link>
-          <div className="mt-8 flex items-center gap-3">
-            <span className="bg-fire grid h-12 w-12 place-items-center rounded-2xl text-white shadow-[0_12px_30px_-12px_rgba(240,90,26,0.8)]"><Icon className="h-6 w-6" /></span>
-            <span className="text-[13px] font-medium uppercase tracking-[0.16em] text-ember">{s.group === 'bath' ? 'Bathroom' : 'Installation'}</span>
+      <section>
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 sm:px-8 md:grid-cols-2 md:pt-16">
+          <div>
+            <Link href="/#services" className="inline-flex items-center gap-1.5 text-[13.5px] text-ink-2 hover:text-ink"><ArrowLeft className="h-4 w-4" /> All services</Link>
+            <p className="mt-10 text-[13px] font-medium text-ember">{s.group === 'bath' ? 'Bathrooms' : 'Installation'}</p>
+            <h1 className="animate-rise mt-3 font-serif text-[50px] leading-[1] tracking-[-0.01em] sm:text-[68px]">{s.title}</h1>
+            <p className="animate-rise mt-6 max-w-lg text-[17px] leading-relaxed text-ink-2 [animation-delay:80ms]">{s.long}</p>
+            <a href="#quote" className="bg-fire group mt-9 inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium text-white">
+              Get a quote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
           </div>
-          <h1 className="animate-rise mt-6 max-w-4xl text-[42px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[64px]">{s.title}</h1>
-          <p className="animate-rise mt-6 max-w-2xl text-[17px] leading-relaxed text-ink-2 [animation-delay:100ms]">{s.long}</p>
+          <div className={`animate-rise relative aspect-[4/4.4] overflow-hidden rounded-[28px] [animation-delay:120ms] ${s.render ? 'bg-bone' : ''}`}>
+            <Image src={s.image} alt={s.title} fill priority sizes="(min-width: 768px) 50vw, 100vw" className={s.render ? 'object-contain p-10' : 'object-cover'} />
+          </div>
         </div>
       </section>
 
-      <section className="pb-24">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <section className="border-t border-line bg-white py-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
-            <h2 className="text-[22px] font-semibold tracking-[-0.02em]">What's included</h2>
-            <ul className="mt-6 grid gap-3">
+            <h2 className="font-serif text-[36px] leading-tight sm:text-[44px]">What's included</h2>
+            <p className="mt-3 max-w-sm text-[15px] text-ink-2">Every job is scoped in writing before we start, so you know exactly what you're getting.</p>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
               {s.points.map((p) => (
-                <li key={p} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 text-[15px]">
-                  <span className="bg-fire grid h-6 w-6 shrink-0 place-items-center rounded-full"><Check className="h-3.5 w-3.5 text-white" /></span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <h3 className="mt-12 text-[14px] font-medium uppercase tracking-[0.14em] text-ink-3">Also popular</h3>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-              {others.map((o) => (
-                <li key={o.key}>
-                  <Link href={`/services/${o.key}`} className="group flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-[14.5px] hover:border-ember-2/50">
-                    {o.title} <ArrowUpRight className="h-4 w-4 text-ink-3 group-hover:text-ember" />
-                  </Link>
+                <li key={p} className="flex items-center gap-3 border-b border-line py-4 text-[15.5px]">
+                  <Check className="h-4 w-4 shrink-0 text-ember" /> {p}
                 </li>
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={0.08}>
-            <div id="quote" className="scroll-mt-24">
-              <QuoteForm defaultService={s.key} />
-            </div>
+        </div>
+      </section>
+
+      <section id="quote" className="scroll-mt-20 border-t border-line bg-bone py-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-[0.8fr_1.2fr]">
+          <Reveal>
+            <p className="text-[13px] font-medium text-ember">Free quote</p>
+            <h2 className="mt-3 font-serif text-[36px] leading-tight sm:text-[44px]">Let's talk about your {s.short.toLowerCase()}.</h2>
+            <p className="mt-4 max-w-sm text-[15.5px] leading-relaxed text-ink-2">Send a few details and we'll call you back, usually the same day.</p>
           </Reveal>
+          <Reveal delay={0.06}>
+            <QuoteForm defaultService={s.key} />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="border-t border-line py-20">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <h2 className="font-serif text-[32px]">Other things we do</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            {others.map((o) => (
+              <Link key={o.key} href={`/services/${o.key}`} className="group">
+                <div className={`relative aspect-[4/3] overflow-hidden rounded-[18px] ${o.render ? 'bg-bone' : ''}`}>
+                  <Image src={o.image} alt={o.title} fill sizes="(min-width: 640px) 33vw, 100vw" className={`transition-transform duration-700 group-hover:scale-[1.03] ${o.render ? 'object-contain p-6' : 'object-cover'}`} />
+                </div>
+                <p className="mt-3 flex items-center justify-between text-[16px] font-medium">
+                  {o.title} <ArrowRight className="h-4 w-4 text-ink-3 transition-all group-hover:translate-x-0.5 group-hover:text-ember" />
+                </p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </>

@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Logo } from '@/components/site/Flame';
-import Embers from '@/components/site/Embers';
 
 export default function Login() {
   const [password, setPassword] = useState('');
@@ -22,11 +21,10 @@ export default function Login() {
 
   return (
     <div className="relative grid min-h-screen place-items-center overflow-hidden px-4">
-      <div className="absolute bottom-[-30%] left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(255,138,61,0.25),transparent_65%)]" />
-      <Embers className="absolute inset-0 h-full w-full" density={0.7} />
-      <form onSubmit={submit} className="relative w-full max-w-sm rounded-3xl border border-line bg-white/90 p-8 shadow-[0_40px_100px_-50px_rgba(60,30,10,0.5)] backdrop-blur">
+      <div className="absolute bottom-[-30%] left-1/2 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(234,88,12,0.12),transparent_65%)]" />
+      <form onSubmit={submit} className="relative w-full max-w-sm rounded-3xl border border-line bg-white/90 p-8 shadow-[0_30px_80px_-50px_rgba(28,25,23,0.4)]">
         <Logo />
-        <h1 className="mt-6 text-[22px] font-semibold tracking-[-0.02em]">Welcome back</h1>
+        <h1 className="mt-6 font-serif text-[32px] leading-tight">Welcome back</h1>
         <p className="mt-1 text-[14px] text-ink-2">Sign in to your leads and quotes.</p>
         <input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="input mt-6" autoComplete="current-password" />
         {error && <p className="mt-3 text-[13.5px] text-red-600">{error}</p>}
