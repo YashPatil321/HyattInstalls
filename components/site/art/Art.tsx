@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useId, type ReactNode } from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { PALETTES, shade, type Palette, type PaletteKey } from './palettes';
+import { PALETTES, SIGNATURE, shade, type Palette, type PaletteKey } from './palettes';
 
 /**
  * Original, hand-built illustrations of each service: flat front elevations in
@@ -40,6 +40,14 @@ function G({ i = 0, v = 'rise', shadow, children }: { i?: number; v?: keyof type
 }
 
 
+
+/** Four panes of light, sheared as if the sun comes in high from the left. */
+const WINDOW = (() => {
+  const o = [26, 38], a = [118, 0], b = [70, 210];
+  const pt = (u: number, v: number) => `${(o[0] + a[0] * u + b[0] * v).toFixed(1)} ${(o[1] + a[1] * u + b[1] * v).toFixed(1)}`;
+  const panes: [number, number, number, number][] = [[0, 0.47, 0, 0.48], [0.53, 1, 0, 0.48], [0, 0.47, 0.52, 1], [0.53, 1, 0.52, 1]];
+  return panes.map(([u0, u1, v0, v1]) => `M${pt(u0, v0)} L${pt(u1, v0)} L${pt(u1, v1)} L${pt(u0, v1)} Z`);
+})();
 
 /** The canvas every scene draws on: wall, floor, shared gradients. */
 function Frame({ label, palette, className, children, loop }: { label: string; palette: Palette; className?: string; children: ReactNode; loop?: boolean }) {
@@ -92,12 +100,42 @@ function Frame({ label, palette, className, children, loop }: { label: string; p
           <pattern id={id('grain')} width="120" height="5" patternUnits="userSpaceOnUse">
             <path d="M0 2.5 Q30 1.6 60 2.5 T120 2.5" fill="none" stroke="#000" strokeOpacity="0.035" strokeWidth="0.7" />
           </pattern>
-          <filter id={id('drop')} x="-20%" y="-20%" width="140%" height="150%">
-            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#3a2a1a" floodOpacity="0.16" />
+          <filter id={id('drop')} x="-25%" y="-25%" width="150%" height="170%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b1" />
+            <feOffset in="b1" dy="12" result="o1" />
+            <feFlood floodColor="#24160c" floodOpacity="0.2" />
+            <feComposite in2="o1" operator="in" result="s1" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b2" />
+            <feOffset in="b2" dy="2" result="o2" />
+            <feFlood floodColor="#24160c" floodOpacity="0.28" />
+            <feComposite in2="o2" operator="in" result="s2" />
+            <feMerge><feMergeNode in="s1" /><feMergeNode in="s2" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
-          <filter id={id('dropsoft')} x="-20%" y="-20%" width="140%" height="160%">
-            <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#3a2a1a" floodOpacity="0.14" />
+          <filter id={id('dropsoft')} x="-25%" y="-25%" width="150%" height="170%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b1" />
+            <feOffset in="b1" dy="6" result="o1" />
+            <feFlood floodColor="#24160c" floodOpacity="0.18" />
+            <feComposite in2="o1" operator="in" result="s1" />
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="b2" />
+            <feOffset in="b2" dy="1.2" result="o2" />
+            <feFlood floodColor="#24160c" floodOpacity="0.22" />
+            <feComposite in2="o2" operator="in" result="s2" />
+            <feMerge><feMergeNode in="s1" /><feMergeNode in="s2" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
+          <filter id={id('pane')} x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+          <pattern id={id('noise')} width="200" height="200" patternUnits="userSpaceOnUse">
+            <image href="/img/noise.png" width="200" height="200" />
+          </pattern>
+          <linearGradient id={id('ceil')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1d140c" stopOpacity={p.dim ? 0.28 : 0.13} />
+            <stop offset="1" stopColor="#1d140c" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={id('sheen')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
           <filter id={id('soft')} x="-30%" y="-100%" width="160%" height="300%">
             <feGaussianBlur stdDeviation="4" />
           </filter>
@@ -124,21 +162,39 @@ function Frame({ label, palette, className, children, loop }: { label: string; p
           </linearGradient>
         </defs>
         <rect width="480" height="360" fill={`url(#${id('wall')})`} />
-        {/* daylight from a window off to the left */}
-        <path d="M0 0 H120 L300 304 H130 L0 120 Z" fill={u('sun')} opacity="0.55" />
-        {/* floor: boards, then a soft shadow where it meets the wall */}
+        <rect width="480" height="360" fill={u('noise')} opacity={p.dim ? 0.35 : 0.22} />
+        {/* soft shade near the ceiling */}
+        <rect width="480" height="120" fill={u('ceil')} />
+        {/* daylight through a four-pane window off to the left, cast on the wall */}
+        <g filter={u('pane')} opacity={p.dim ? 0.2 : 0.42}>
+          {WINDOW.map((d) => <path key={d} d={d} fill={p.dim ? '#ffe7c4' : '#fffaf0'} />)}
+        </g>
+        {/* floor: boards with a little tone variation, a sheen, then contact shade */}
         <rect y="304" width="480" height="56" fill={u('floorg')} />
+        {[0, 1, 2].map((r) =>
+          Array.from({ length: 6 }, (_, k) => {
+            const x = (k * 96 + (r % 2) * 48 + 30) % 480;
+            const t = ((k * 7 + r * 3) % 5) - 2;
+            return <rect key={`${r}-${k}`} x={x} y={304 + 18.5 * r} width="96" height="18.5" fill={shade(p.floor, t * 0.025)} opacity="0.55" />;
+          }),
+        )}
         {[0, 1, 2].map((r) => (
           <g key={r}>
-            <rect y={304 + 18.5 * (r + 1)} width="480" height="0.8" fill="#000" opacity="0.05" />
+            <rect y={304 + 18.5 * (r + 1)} width="480" height="0.8" fill="#000" opacity="0.07" />
             {Array.from({ length: 6 }, (_, k) => (
-              <rect key={k} x={(k * 96 + (r % 2) * 48 + 30) % 480} y={304 + 18.5 * r} width="0.8" height="18.5" fill="#000" opacity="0.05" />
+              <rect key={k} x={(k * 96 + (r % 2) * 48 + 30) % 480} y={304 + 18.5 * r} width="0.8" height="18.5" fill="#000" opacity="0.07" />
             ))}
           </g>
         ))}
-        <rect y="300" width="480" height="10" fill="#000" opacity="0.07" filter={u('soft')} />
-        <rect y="304" width="480" height="1.2" fill={p.line} />
+        <rect y="304" width="480" height="56" fill={u('noise')} opacity="0.5" />
+        <path d="M60 360 L150 304 H330 L420 360 Z" fill={u('sheen')} opacity="0.35" />
+        {/* skirting board */}
+        <rect y="297" width="480" height="7" fill={shade(p.wall, p.dim ? -0.08 : 0.35)} />
+        <rect y="297" width="480" height="1" fill="#fff" opacity="0.4" />
+        <rect y="300" width="480" height="12" fill="#000" opacity="0.09" filter={u('soft')} />
+        <rect y="304" width="480" height="1.2" fill={shade(p.floor, -0.2)} opacity="0.6" />
         {children}
+        <rect width="480" height="360" fill={u('noise')} opacity="0.14" pointerEvents="none" />
         <rect width="480" height="360" fill={u('vig')} pointerEvents="none" />
       </motion.svg>
     </ArtCtx.Provider>
@@ -395,9 +451,15 @@ function Vanity() {
   return (
     <>
       <G v="fade" i={0}>
-        <rect x="120" y="30" width="240" height="274" fill={p.splash} />
-        {Array.from({ length: 11 }, (_, k) => <rect key={k} x={120 + (k + 1) * 20} y="30" width="0.8" height="274" fill={p.line} opacity="0.7" />)}
-        {[90, 150, 210, 270].map((y) => <rect key={y} x="120" y={y} width="240" height="0.8" fill={p.line} opacity="0.7" />)}
+        <rect x="120" y="30" width="240" height="274" fill={shade(p.splash, -0.25)} />
+        {Array.from({ length: 12 }, (_, c) =>
+          Array.from({ length: 5 }, (_, r) => (
+            <g key={`${c}-${r}`}>
+              <rect x={120.6 + c * 20} y={30.6 + r * 60} width="18.8" height={Math.min(58.8, 273.4 - r * 60)} rx="1" fill={shade(p.splash, (((c * 5 + r * 11) % 7) - 3) * 0.04)} />
+              <rect x={122 + c * 20} y={32 + r * 60} width="2" height={Math.min(40, 270 - r * 60)} rx="1" fill="#fff" opacity="0.12" />
+            </g>
+          )),
+        )}
       </G>
       <Pulse cx={240} cy={106} rx={88} ry={88} i={8} />
       <G v="pop" i={1} shadow="soft">
@@ -496,7 +558,7 @@ function Tile() {
             const w = Math.min(42, 440 - t.x - 2, t.x === 40 && r % 2 ? 20 : 42);
             return (
               <g key={t.x}>
-                <rect x={t.x + 1} y={t.y + 1} width={w} height="17" rx="1.5" fill={p.tile} />
+                <rect x={t.x + 1} y={t.y + 1} width={w} height="17" rx="1.5" fill={shade(p.tile, (((t.x * 7 + r * 13) % 7) - 3) * 0.035)} />
                 <rect x={t.x + 3} y={t.y + 3} width={w * 0.45} height="2" rx="1" fill="#fff" opacity="0.6" />
               </g>
             );
@@ -530,7 +592,10 @@ function Bathroom() {
         <rect x="36" y="20" width="226" height="284" fill={p.grout} />
         {Array.from({ length: 5 }, (_, c) =>
           Array.from({ length: 4 }, (_, r) => (
-            <rect key={`${c}-${r}`} x={38 + c * 45} y={22 + r * 71} width="43" height="69" rx="1" fill={p.tile} />
+            <g key={`${c}-${r}`}>
+              <rect x={38 + c * 45} y={22 + r * 71} width="43" height="69" rx="1" fill={shade(p.tile, (((c * 5 + r * 3) % 5) - 2) * 0.025)} />
+              <rect x={40 + c * 45} y={24 + r * 71} width="18" height="2" rx="1" fill="#fff" opacity="0.4" />
+            </g>
           )),
         )}
       </G>
@@ -640,22 +705,24 @@ function Closet() {
 }
 
 const SCENES = {
-  'kitchen-installation': { C: Kitchen, label: 'Illustration of a fitted kitchen' },
-  'cabinet-installation': { C: Laundry, label: 'Illustration of a laundry room with cabinets' },
-  'floating-shelves': { C: Shelves, label: 'Illustration of floating shelves with lighting' },
-  'bathroom-vanities': { C: Vanity, label: 'Illustration of a floating vanity and round mirror' },
-  'entertainment-centers': { C: MediaWall, label: 'Illustration of a media wall with a slatted panel' },
-  tile: { C: Tile, label: 'Illustration of a tiled wall with a shower niche' },
-  'bathroom-renovation': { C: Bathroom, label: 'Illustration of a walk-in shower and vanity' },
-  'closets-built-ins': { C: Closet, label: 'Illustration of a built-in wardrobe' },
+  'kitchen-installation': { C: Kitchen, label: 'Illustration of a fitted kitchen', look: SIGNATURE.forest },
+  'cabinet-installation': { C: Laundry, label: 'Illustration of a laundry room with cabinets', look: SIGNATURE.harbor },
+  'floating-shelves': { C: Shelves, label: 'Illustration of floating shelves with lighting', look: SIGNATURE.clay },
+  'bathroom-vanities': { C: Vanity, label: 'Illustration of a floating vanity and round mirror', look: SIGNATURE.emerald },
+  'entertainment-centers': { C: MediaWall, label: 'Illustration of a media wall with a slatted panel', look: SIGNATURE.olive },
+  tile: { C: Tile, label: 'Illustration of a tiled wall with a shower niche', look: SIGNATURE.zellige },
+  'bathroom-renovation': { C: Bathroom, label: 'Illustration of a walk-in shower and vanity', look: SIGNATURE.blush },
+  'closets-built-ins': { C: Closet, label: 'Illustration of a built-in wardrobe', look: SIGNATURE.walnut },
 } as const;
 
 export type Scene = keyof typeof SCENES;
 export const hasScene = (k: string): k is Scene => k in SCENES;
 
-export default function Art({ scene, palette = 'oak', tweak, className }: { scene: Scene; palette?: PaletteKey | Palette; tweak?: Partial<Palette>; className?: string }) {
-  const { C, label } = SCENES[scene];
-  const p = { ...(typeof palette === 'string' ? PALETTES[palette] : palette), ...tweak };
+/** With no palette the scene wears its own signature look. */
+export default function Art({ scene, palette, tweak, className }: { scene: Scene; palette?: PaletteKey | Palette; tweak?: Partial<Palette>; className?: string }) {
+  const { C, label, look } = SCENES[scene];
+  const base: Palette = palette === undefined ? look : typeof palette === 'string' ? PALETTES[palette] : palette;
+  const p = { ...base, ...tweak };
   return (
     <Frame label={label} palette={p} className={className}>
       <C />

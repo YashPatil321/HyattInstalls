@@ -30,6 +30,8 @@ export interface Palette {
   shaker?: boolean;
   /** Wood-grain texture on the cabinet fronts. */
   grain?: boolean;
+  /** A deep wall colour: window light is warmer and softer on it. */
+  dim?: boolean;
 }
 
 const base = {
@@ -120,6 +122,81 @@ export const PALETTES = {
     wood: '#d8bb92',
     woodShade: '#bf9f74',
     accentSoft: '#cfc6b8',
+  },
+} satisfies Record<string, Palette>;
+
+
+/**
+ * Signature looks: each service gets its own bold colour story so the grid of
+ * illustrations reads like a set of styled rooms rather than one beige room.
+ */
+export const SIGNATURE = {
+  forest: {
+    ...base,
+    wall: '#f1e8dc', wallLow: '#e7dccd', floor: '#d6bd9b', line: '#d3c6b4',
+    body: '#2f4b40', bodyShade: '#223a31', interior: '#e9e2d6', grain: false,
+    counter: '#f8f6f2', counterEdge: '#dcd6cc', splash: '#ece4d7',
+    hardware: '#c9a063', hood: '#ebe2d5', hoodShade: '#d9cdbd',
+    wood: '#c79d6f', woodShade: '#a77e53', accentSoft: '#e0874f', leaf: '#6f8c5e',
+  },
+  harbor: {
+    ...base,
+    wall: '#f2ede5', wallLow: '#e8e1d6', floor: '#d3bb99', line: '#d6cbbb',
+    body: '#6f8fa9', bodyShade: '#5a7a94', interior: '#e6ebee', shaker: true,
+    counter: '#dcbc8f', counterEdge: '#bf9c6f', splash: '#eef0ef',
+    hardware: '#c49a5a', hood: '#eee8df', hoodShade: '#ddd5c9',
+    wood: '#cfa577', woodShade: '#b08659', accentSoft: '#e8855a',
+  },
+  clay: {
+    ...base,
+    wall: '#cf8462', wallLow: '#bd7253', floor: '#c9a582', line: '#b06a4c', dim: true,
+    body: '#e9dccb', bodyShade: '#d5c4ae', interior: '#f2e9dc',
+    counter: '#f6f2ec', counterEdge: '#ddd5ca', splash: '#ead9c7',
+    hardware: '#2a2622', hood: '#e9dccb', hoodShade: '#d5c4ae',
+    wood: '#7f5638', woodShade: '#5a3b25', grain: true,
+    ceramic: '#f3ece2', accentSoft: '#2f4b40', leaf: '#5f7f4f', pot: '#efe6da',
+  },
+  emerald: {
+    ...base,
+    wall: '#ece4d9', wallLow: '#e2d8ca', floor: '#cfb595', line: '#244a41',
+    body: '#8d603d', bodyShade: '#6c4729', interior: '#efe4d4', grain: true,
+    counter: '#f6f3ee', counterEdge: '#dbd4c9', splash: '#2f5f55',
+    hardware: '#caa064', hood: '#ece4d9', hoodShade: '#d8cdbd',
+    wood: '#a8774c', woodShade: '#7d5534', ceramic: '#efe8dd', accentSoft: '#e9a15c',
+  },
+  olive: {
+    ...base,
+    wall: '#5b6550', wallLow: '#4c5543', floor: '#c4a888', line: '#434b3a', dim: true,
+    body: '#eee7dc', bodyShade: '#d8cebf', interior: '#f6f1e9',
+    counter: '#f4f0ea', counterEdge: '#dcd4c8', splash: '#e8e0d4',
+    hardware: '#2a2622', hood: '#eee7dc', hoodShade: '#d8cebf',
+    wood: '#a06f47', woodShade: '#4a3020', ceramic: '#efe6d8', accentSoft: '#e3a24c', leaf: '#86a070',
+  },
+  zellige: {
+    ...base,
+    wall: '#efe9e0', wallLow: '#e6ded2', floor: '#d5bf9f', line: '#d3c8b8',
+    body: '#e9e1d4', bodyShade: '#d3c8b7', interior: '#efe8dd',
+    counter: '#f7f4ef', counterEdge: '#ddd6cc', splash: '#e6dfd3',
+    hardware: '#2a2622', hood: '#e9e1d4', hoodShade: '#d3c8b7',
+    wood: '#c79d6f', woodShade: '#a77e53',
+    tile: '#3f8b86', grout: '#e4ddd1', niche: '#2c6764', accentSoft: '#eba25c',
+  },
+  blush: {
+    ...base,
+    wall: '#f4ede7', wallLow: '#ebe1d8', floor: '#d7c0a2', line: '#dcc7ba',
+    body: '#8ea58b', bodyShade: '#788f75', interior: '#eef0e8', shaker: false,
+    counter: '#f8f6f2', counterEdge: '#e0d9cf', splash: '#f1e4dc',
+    hardware: '#b98f4e', hood: '#f4ede7', hoodShade: '#e2d6cb',
+    wood: '#c9a27a', woodShade: '#ad875f',
+    tile: '#efd6c9', grout: '#faf6f2', niche: '#e3c3b3', accentSoft: '#d9774a',
+  },
+  walnut: {
+    ...base,
+    wall: '#cdd3c2', wallLow: '#bfc6b2', floor: '#cfb391', line: '#aab296',
+    body: '#7b5539', bodyShade: '#5e3f29', interior: '#f2e8da', grain: true,
+    counter: '#f4efe8', counterEdge: '#dcd3c6', splash: '#e8e0d4',
+    hardware: '#caa064', metal: '#c9a56d', hood: '#e8e0d4', hoodShade: '#d6cbbb',
+    wood: '#9a6a44', woodShade: '#6f4a2e', accentSoft: '#d9774a',
   },
 } satisfies Record<string, Palette>;
 
