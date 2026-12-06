@@ -2,13 +2,18 @@
 
 import { createContext, useContext, useId, type ReactNode } from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { PALETTES, type Palette, type PaletteKey } from './palettes';
+import { PALETTES, shade, type Palette, type PaletteKey } from './palettes';
 
 /**
  * Original, hand-built illustrations of each service: flat front elevations in
  * the site's palette. Everything assembles itself when it scrolls into view,
  * and any scene can be re-coloured with a palette (the style explorer uses this).
  */
+
+interface Fills { front: string; wood: string; counter: string; drop: string; dropSoft: string; soft: string; grain: string }
+interface Ctx { p: Palette; id: (name: string) => string; f: Fills }
+const ArtCtx = createContext<Ctx>({ p: PALETTES.oak, id: (n) => n, f: { front: '', wood: '', counter: '', drop: '', dropSoft: '', soft: '', grain: '' } });
+const useArt = () => useContext(ArtCtx);
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
 const at = (i: number) => ({ delay: 0.08 + i * 0.09, duration: 0.7, ease });
@@ -25,17 +30,16 @@ const V: Record<'rise' | 'drop' | 'fade' | 'growX' | 'growY' | 'pop' | 'slide', 
 
 const ORIGIN: Partial<Record<keyof typeof V, string>> = { growX: 'left center', growY: 'center bottom', pop: 'center' };
 
-function G({ i = 0, v = 'rise', children }: { i?: number; v?: keyof typeof V; children: ReactNode }) {
+function G({ i = 0, v = 'rise', shadow, children }: { i?: number; v?: keyof typeof V; shadow?: 'drop' | 'soft'; children: ReactNode }) {
+  const { f } = useArt();
   return (
     <motion.g variants={V[v]} custom={i} style={ORIGIN[v] ? { transformBox: 'fill-box', transformOrigin: ORIGIN[v] } : undefined}>
-      {children}
+      {shadow ? <g filter={shadow === 'drop' ? f.drop : f.dropSoft}>{children}</g> : children}
     </motion.g>
   );
 }
 
-interface Ctx { p: Palette; id: (name: string) => string }
-const ArtCtx = createContext<Ctx>({ p: PALETTES.oak, id: (n) => n });
-const useArt = () => useContext(ArtCtx);
+
 
 /** The canvas every scene draws on: wall, floor, shared gradients. */
 function Frame({ label, palette, className, children, loop }: { label: string; palette: Palette; className?: string; children: ReactNode; loop?: boolean }) {
@@ -43,10 +47,13 @@ function Frame({ label, palette, className, children, loop }: { label: string; p
   const raw = useId().replace(/[^a-zA-Z0-9]/g, '');
   const id = (n: string) => `${n}-${raw}`;
   const p = palette;
+  const u = (n: string) => `url(#${id(n)})`;
+  const f: Fills = { front: u('front'), wood: u('woodg'), counter: u('counterg'), drop: u('drop'), dropSoft: u('dropsoft'), soft: u('soft'), grain: u('grain') };
   return (
-    <ArtCtx.Provider value={{ p, id }}>
+    <ArtCtx.Provider value={{ p, id, f }}>
       <motion.svg
         viewBox="0 0 480 360"
+        preserveAspectRatio="xMidYMid slice"
         role="img"
         aria-label={label}
         className={`art block h-full w-full ${className ?? ''}`}
@@ -57,6 +64,43 @@ function Frame({ label, palette, className, children, loop }: { label: string; p
         data-loop={loop ? '' : undefined}
       >
         <defs>
+          <linearGradient id={id('front')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={shade(p.body, 0.08)} />
+            <stop offset="1" stopColor={shade(p.body, -0.05)} />
+          </linearGradient>
+          <linearGradient id={id('woodg')} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor={shade(p.wood, -0.04)} />
+            <stop offset="0.5" stopColor={shade(p.wood, 0.06)} />
+            <stop offset="1" stopColor={shade(p.wood, -0.06)} />
+          </linearGradient>
+          <linearGradient id={id('counterg')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={shade(p.counter, 0.12)} />
+            <stop offset="1" stopColor={shade(p.counter, -0.04)} />
+          </linearGradient>
+          <linearGradient id={id('floorg')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={shade(p.floor, 0.04)} />
+            <stop offset="1" stopColor={shade(p.floor, -0.07)} />
+          </linearGradient>
+          <linearGradient id={id('sun')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={id('vig')} cx="0.5" cy="0.45" r="0.75">
+            <stop offset="0.6" stopColor="#000" stopOpacity="0" />
+            <stop offset="1" stopColor="#3a2a1a" stopOpacity="0.12" />
+          </radialGradient>
+          <pattern id={id('grain')} width="120" height="5" patternUnits="userSpaceOnUse">
+            <path d="M0 2.5 Q30 1.6 60 2.5 T120 2.5" fill="none" stroke="#000" strokeOpacity="0.035" strokeWidth="0.7" />
+          </pattern>
+          <filter id={id('drop')} x="-20%" y="-20%" width="140%" height="150%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#3a2a1a" floodOpacity="0.16" />
+          </filter>
+          <filter id={id('dropsoft')} x="-20%" y="-20%" width="140%" height="160%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#3a2a1a" floodOpacity="0.14" />
+          </filter>
+          <filter id={id('soft')} x="-30%" y="-100%" width="160%" height="300%">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
           <linearGradient id={id('wall')} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={p.wall} />
             <stop offset="1" stopColor={p.wallLow} />
@@ -80,9 +124,22 @@ function Frame({ label, palette, className, children, loop }: { label: string; p
           </linearGradient>
         </defs>
         <rect width="480" height="360" fill={`url(#${id('wall')})`} />
-        <rect y="304" width="480" height="56" fill={p.floor} />
-        <rect y="304" width="480" height="1.5" fill={p.line} />
+        {/* daylight from a window off to the left */}
+        <path d="M0 0 H120 L300 304 H130 L0 120 Z" fill={u('sun')} opacity="0.55" />
+        {/* floor: boards, then a soft shadow where it meets the wall */}
+        <rect y="304" width="480" height="56" fill={u('floorg')} />
+        {[0, 1, 2].map((r) => (
+          <g key={r}>
+            <rect y={304 + 18.5 * (r + 1)} width="480" height="0.8" fill="#000" opacity="0.05" />
+            {Array.from({ length: 6 }, (_, k) => (
+              <rect key={k} x={(k * 96 + (r % 2) * 48 + 30) % 480} y={304 + 18.5 * r} width="0.8" height="18.5" fill="#000" opacity="0.05" />
+            ))}
+          </g>
+        ))}
+        <rect y="300" width="480" height="10" fill="#000" opacity="0.07" filter={u('soft')} />
+        <rect y="304" width="480" height="1.2" fill={p.line} />
         {children}
+        <rect width="480" height="360" fill={u('vig')} pointerEvents="none" />
       </motion.svg>
     </ArtCtx.Provider>
   );
@@ -91,11 +148,13 @@ function Frame({ label, palette, className, children, loop }: { label: string; p
 // ── Building blocks ────────────────────────────────────────────────────────
 
 function Door({ x, y, w, h, handle = 'v', side = 'r' }: { x: number; y: number; w: number; h: number; handle?: 'v' | 'h' | 'none'; side?: 'l' | 'r' | 'c' }) {
-  const { p } = useArt();
+  const { p, f } = useArt();
   const hx = side === 'r' ? x + w - 9 : side === 'l' ? x + 6 : x + w / 2 - 1.5;
   return (
     <g>
-      <rect x={x + 0.75} y={y + 0.75} width={w - 1.5} height={h - 1.5} rx="1.5" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
+      <rect x={x + 0.75} y={y + 0.75} width={w - 1.5} height={h - 1.5} rx="1.5" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
+      {p.grain && <rect x={x + 1.5} y={y + 1.5} width={w - 3} height={h - 3} fill={f.grain} />}
+      <rect x={x + 1.5} y={y + 1.5} width={w - 3} height="1" fill="#fff" opacity="0.35" />
       {p.shaker && <rect x={x + 7} y={y + 7} width={w - 14} height={h - 14} rx="1" fill="none" stroke={p.bodyShade} strokeWidth="1.5" />}
       {handle === 'v' && <rect x={hx} y={y + h / 2 - (side === 'c' ? 9 : h > 80 ? 16 : 10)} width="3" height={h > 80 ? 32 : 20} rx="1.5" fill={p.hardware} />}
       {handle === 'h' && <rect x={x + w / 2 - 14} y={y + Math.min(10, h / 2 - 1.5)} width="28" height="3" rx="1.5" fill={p.hardware} />}
@@ -104,21 +163,28 @@ function Door({ x, y, w, h, handle = 'v', side = 'r' }: { x: number; y: number; 
 }
 
 function Shadow({ x, y, w, o = 0.08 }: { x: number; y: number; w: number; o?: number }) {
-  return <rect x={x} y={y} width={w} height="7" rx="3.5" fill="#000" opacity={o} />;
+  const { f } = useArt();
+  return <rect x={x} y={y} width={w} height="8" rx="4" fill="#2a1d12" opacity={o * 2.2} filter={f.soft} />;
 }
 
 function Plant({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
-  const { p } = useArt();
+  const { p, f } = useArt();
+  const dark = shade(p.leaf, -0.22);
+  const leaves: [number, number, number, number][] = [
+    [0, -36, 15, 0], [-8, -30, 13, -24], [8, -31, 13, 22], [-14, -21, 9, -52], [14, -22, 9, 50], [-4, -24, 10, -8], [5, -25, 10, 10],
+  ];
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-9 0 L9 0 L7 -16 L-7 -16 Z" fill={p.pot} />
-      <g fill={p.leaf}>
-        <ellipse cx="-7" cy="-27" rx="4" ry="11" transform="rotate(-28 -7 -27)" />
-        <ellipse cx="7" cy="-29" rx="4" ry="12" transform="rotate(26 7 -29)" />
-        <ellipse cx="0" cy="-33" rx="4" ry="14" />
-        <ellipse cx="-12" cy="-19" rx="3" ry="8" transform="rotate(-55 -12 -19)" opacity="0.85" />
-        <ellipse cx="12" cy="-20" rx="3" ry="8" transform="rotate(55 12 -20)" opacity="0.85" />
-      </g>
+      <ellipse cx="0" cy="0.5" rx="11" ry="2" fill="#000" opacity="0.12" />
+      {leaves.map(([cx, cy, ry, rot], k) => (
+        <g key={k} transform={`rotate(${rot} ${cx} ${cy + ry})`}>
+          <ellipse cx={cx} cy={cy} rx={ry * 0.33} ry={ry} fill={k % 2 ? dark : p.leaf} />
+          <path d={`M${cx} ${cy - ry * 0.8} V${cy + ry * 0.9}`} stroke="#fff" strokeOpacity="0.25" strokeWidth="0.6" />
+        </g>
+      ))}
+      <path d="M-9.5 -15 H9.5 L7.5 0 H-7.5 Z" fill={p.pot} />
+      <rect x="-10" y="-17" width="20" height="3.5" rx="1.2" fill={shade(p.pot, 0.1)} />
+      <path d="M-6 -12 L-5 -2" stroke="#fff" strokeOpacity="0.25" strokeWidth="1.5" strokeLinecap="round" />
     </g>
   );
 }
@@ -145,11 +211,11 @@ function Pulse({ cx, cy, rx, ry, i = 9 }: { cx: number; cy: number; rx: number; 
 // ── Scenes ─────────────────────────────────────────────────────────────────
 
 function Kitchen() {
-  const { p } = useArt();
+  const { p, f } = useArt();
   return (
     <>
       {/* base run */}
-      <G i={0}>
+      <G i={0} shadow="drop">
         <Shadow x={60} y={300} w={360} o={0.06} />
         <rect x="64" y="296" width="352" height="8" fill={p.toe} />
         <Door x={60} y={222} w={120} h={20} handle="h" />
@@ -164,11 +230,14 @@ function Kitchen() {
         {[204, 222, 240, 258, 276].map((cx) => <circle key={cx} cx={cx} cy="229" r="2.6" fill={p.metal} />)}
         <rect x="186" y="237" width="108" height="56" rx="3" fill={p.dark} />
         <rect x="198" y="252" width="84" height="32" rx="2" fill="#3a3734" />
+        <path d="M206 284 L226 252 H236 L216 284 Z" fill="#fff" opacity="0.07" />
         <rect x="200" y="242" width="80" height="3" rx="1.5" fill={p.metal} />
       </G>
       <G v="growX" i={2}>
-        <rect x="52" y="212" width="376" height="10" rx="1" fill={p.counter} />
+        <rect x="52" y="212" width="376" height="10" rx="1" fill={f.counter} />
+        <rect x="52" y="212" width="376" height="1.2" fill="#fff" opacity="0.6" />
         <rect x="52" y="221" width="376" height="1.5" fill={p.counterEdge} />
+        <rect x="60" y="222" width="360" height="5" fill="#2a1d12" opacity="0.12" filter={f.soft} />
         <rect x="190" y="209" width="100" height="3" rx="1" fill={p.dark} />
       </G>
       {/* backsplash */}
@@ -177,15 +246,17 @@ function Kitchen() {
         {[165, 180, 195].map((y) => <rect key={y} x="60" y={y} width="360" height="0.8" fill={p.line} opacity="0.6" />)}
       </G>
       {/* uppers + hood */}
-      <G v="drop" i={4}>
+      <G v="drop" i={4} shadow="drop">
+        <rect x="58" y="48" width="140" height="7" rx="1" fill={f.front} stroke={p.bodyShade} strokeWidth="1" />
         <Door x={60} y={54} w={68} h={96} side="r" />
         <Door x={128} y={54} w={68} h={96} side="l" />
       </G>
-      <G v="drop" i={5}>
+      <G v="drop" i={5} shadow="drop">
+        <rect x="282" y="48" width="140" height="7" rx="1" fill={f.front} stroke={p.bodyShade} strokeWidth="1" />
         <Door x={284} y={54} w={68} h={96} side="r" />
         <Door x={352} y={54} w={68} h={96} side="l" />
       </G>
-      <G v="drop" i={6}>
+      <G v="drop" i={6} shadow="soft">
         <path d="M226 40 H254 V96 L276 122 H204 L226 96 Z" fill={p.hood} />
         <rect x="204" y="122" width="72" height="7" rx="1" fill={p.hoodShade} />
       </G>
@@ -194,7 +265,7 @@ function Kitchen() {
       {/* styling */}
       <G v="pop" i={9}>
         <path d="M370 212 V188 Q370 180 362 180 Q354 180 354 188 V192" fill="none" stroke={p.hardware} strokeWidth="3" strokeLinecap="round" />
-        <rect x="128" y="168" width="22" height="44" rx="5" fill={p.wood} />
+        <rect x="128" y="168" width="22" height="44" rx="5" fill={f.wood} />
         <circle cx="139" cy="176" r="2" fill={p.splash} />
         <Plant x={100} y={212} s={0.8} />
       </G>
@@ -203,27 +274,29 @@ function Kitchen() {
 }
 
 function Shelves() {
-  const { p } = useArt();
+  const { p, f } = useArt();
   const shelf = (y: number) => (
     <>
       <rect x="120" y={y + 14} width="240" height="6" rx="3" fill="#000" opacity="0.06" />
-      <rect x="120" y={y} width="240" height="10" rx="1.5" fill={p.wood} />
+      <rect x="120" y={y} width="240" height="10" rx="1.5" fill={f.wood} />
+      <rect x="120" y={y} width="240" height="10" rx="1.5" fill={f.grain} />
+      <rect x="120" y={y} width="240" height="1" fill="#fff" opacity="0.35" />
       <rect x="120" y={y + 8} width="240" height="2" fill={p.woodShade} />
     </>
   );
   const books = ['#7f8f86', '#c9a27c', '#3f4448', '#d7cdbf', '#a5776a'];
   return (
     <>
-      <G v="growX" i={0}>{shelf(110)}</G>
-      <G v="growX" i={1}>{shelf(180)}</G>
-      <G v="growX" i={2}>{shelf(250)}</G>
+      <G v="growX" i={0} shadow="soft">{shelf(110)}</G>
+      <G v="growX" i={1} shadow="soft">{shelf(180)}</G>
+      <G v="growX" i={2} shadow="soft">{shelf(250)}</G>
       {/* top shelf: plates, jar, plant */}
       <G v="rise" i={3}>
         <circle cx="160" cy="91" r="19" fill="#fbfaf7" stroke={p.line} strokeWidth="1.5" />
         <circle cx="160" cy="91" r="12" fill="none" stroke={p.line} strokeWidth="1" />
         <circle cx="190" cy="95" r="15" fill="#f3efe8" stroke={p.line} strokeWidth="1.5" />
         <rect x="222" y="84" width="22" height="26" rx="4" fill="#e9eef0" stroke="#cfd8dc" strokeWidth="1.2" />
-        <rect x="224" y="80" width="18" height="5" rx="1.5" fill={p.wood} />
+        <rect x="224" y="80" width="18" height="5" rx="1.5" fill={f.wood} />
         <rect x="225" y="94" width="16" height="15" rx="2" fill="#d9b98c" opacity="0.7" />
         <Plant x={318} y={110} s={0.75} />
       </G>
@@ -236,7 +309,7 @@ function Shelves() {
         <path d="M238 166 Q258 186 278 166 Z" fill={p.ceramic} />
         <rect x="236" y="164" width="44" height="3" rx="1.5" fill={p.ceramic} />
         <g transform="rotate(-4 320 162)">
-          <rect x="298" y="138" width="44" height="42" rx="1" fill={p.wood} />
+          <rect x="298" y="138" width="44" height="42" rx="1" fill={f.wood} />
           <rect x="303" y="143" width="34" height="32" fill="#f7f3ec" />
           <circle cx="320" cy="159" r="8" fill={p.accentSoft} />
         </g>
@@ -259,7 +332,7 @@ function Shelves() {
 }
 
 function Laundry() {
-  const { p } = useArt();
+  const { p, f } = useArt();
   const Machine = ({ x }: { x: number }) => (
     <g>
       <rect x={x} y="210" width="86" height="86" rx="4" fill="#f6f4f0" stroke={p.line} strokeWidth="1.5" />
@@ -278,12 +351,12 @@ function Laundry() {
   );
   return (
     <>
-      <G i={0}>
+      <G i={0} shadow="drop">
         <Shadow x={56} y={300} w={76} o={0.06} />
         <Door x={56} y={54} w={74} h={122} side="r" />
         <Door x={56} y={176} w={74} h={120} side="r" />
       </G>
-      <G i={1}>
+      <G i={1} shadow="soft">
         <Machine x={146} />
         <Machine x={238} />
       </G>
@@ -294,10 +367,10 @@ function Laundry() {
         <Door x={334} y={262} w={86} h={34} handle="h" />
       </G>
       <G v="growX" i={3}>
-        <rect x="138" y="196" width="286" height="10" rx="1" fill={p.counter} />
+        <rect x="138" y="196" width="286" height="10" rx="1" fill={f.counter} />
         <rect x="138" y="205" width="286" height="1.5" fill={p.counterEdge} />
       </G>
-      <G v="drop" i={4}>
+      <G v="drop" i={4} shadow="drop">
         {[140, 210, 280, 350].map((x, k) => <Door key={x} x={x} y={54} w={70} h={80} side={k % 2 ? 'l' : 'r'} />)}
       </G>
       <G v="fade" i={5}>
@@ -318,7 +391,7 @@ function Laundry() {
 }
 
 function Vanity() {
-  const { p, id } = useArt();
+  const { p, id, f } = useArt();
   return (
     <>
       <G v="fade" i={0}>
@@ -326,15 +399,15 @@ function Vanity() {
         {Array.from({ length: 11 }, (_, k) => <rect key={k} x={120 + (k + 1) * 20} y="30" width="0.8" height="274" fill={p.line} opacity="0.7" />)}
         {[90, 150, 210, 270].map((y) => <rect key={y} x="120" y={y} width="240" height="0.8" fill={p.line} opacity="0.7" />)}
       </G>
-      <Pulse cx={240} cy={118} rx={92} ry={92} i={8} />
-      <G v="pop" i={1}>
-        <circle cx="240" cy="118" r="60" fill={p.hardware} />
-        <circle cx="240" cy="118" r="56" fill={`url(#${id('mirror')})`} />
-        <path d="M206 92 L226 72" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
-        <path d="M214 108 L246 76" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.45" />
+      <Pulse cx={240} cy={106} rx={88} ry={88} i={8} />
+      <G v="pop" i={1} shadow="soft">
+        <circle cx="240" cy="106" r="54" fill={p.hardware} />
+        <circle cx="240" cy="106" r="50.5" fill={`url(#${id('mirror')})`} />
+        <path d="M210 82 L228 64" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
+        <path d="M217 97 L246 68" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.45" />
       </G>
       <G v="fade" i={2}>
-        {[160, 320].map((x) => (
+        {[168, 312].map((x) => (
           <g key={x}>
             <rect x={x - 2} y="98" width="4" height="22" rx="2" fill={p.hardware} />
             <circle cx={x} cy="96" r="8" fill="#fff6e8" />
@@ -342,19 +415,18 @@ function Vanity() {
           </g>
         ))}
       </G>
-      <G i={3}>
+      <G i={3} shadow="drop">
         <rect x="156" y="252" width="168" height="6" rx="3" fill="#000" opacity="0.06" />
-        <rect x="146" y="188" width="188" height="9" rx="1" fill={p.counter} />
+        <rect x="146" y="188" width="188" height="9" rx="1" fill={f.counter} />
         <rect x="146" y="196" width="188" height="1.5" fill={p.counterEdge} />
-        <rect x="150" y="197" width="90" height="50" rx="1" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
-        <rect x="240" y="197" width="90" height="50" rx="1" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
+        <rect x="150" y="197" width="90" height="50" rx="1" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
+        <rect x="240" y="197" width="90" height="50" rx="1" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
         <rect x="180" y="203" width="30" height="2.5" rx="1.25" fill={p.hardware} />
         <rect x="270" y="203" width="30" height="2.5" rx="1.25" fill={p.hardware} />
       </G>
       <G v="pop" i={4}>
         <path d="M210 170 H270 Q270 188 252 188 H228 Q210 188 210 170 Z" fill="#fbfaf7" stroke={p.line} strokeWidth="1.5" />
-        <rect x="234" y="146" width="12" height="6" rx="2" fill={p.hardware} />
-        <path d="M240 150 V156 Q240 162 247 162" fill="none" stroke={p.hardware} strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M280 188 V174 Q280 169 275 169 H266 V173" fill="none" stroke={p.hardware} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
         <rect x="290" y="172" width="12" height="16" rx="3" fill={p.ceramic} />
         <rect x="306" y="178" width="10" height="10" rx="2" fill={p.accentSoft} />
       </G>
@@ -365,10 +437,10 @@ function Vanity() {
 }
 
 function MediaWall() {
-  const { p, id } = useArt();
+  const { p, id, f } = useArt();
   const Case = ({ x }: { x: number }) => (
     <g>
-      <rect x={x} y="52" width="72" height="248" rx="1" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
+      <rect x={x} y="52" width="72" height="248" rx="1" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
       <rect x={x + 6} y="58" width="60" height="236" fill={p.interior} />
       {[118, 180, 242].map((y) => <rect key={y} x={x + 6} y={y} width="60" height="5" fill={p.body} />)}
     </g>
@@ -377,19 +449,19 @@ function MediaWall() {
     <>
       <G v="growY" i={0}>
         <rect x="150" y="34" width="180" height="270" fill={p.woodShade} />
-        {Array.from({ length: 22 }, (_, k) => <rect key={k} x={152 + k * 8.1} y="34" width="5.4" height="270" fill={p.wood} />)}
+        {Array.from({ length: 22 }, (_, k) => <rect key={k} x={152 + k * 8.1} y="34" width="5.4" height="270" fill={f.wood} />)}
       </G>
-      <G v="rise" i={1}><Case x={36} /></G>
-      <G v="rise" i={1}><Case x={372} /></G>
+      <G v="rise" i={1} shadow="soft"><Case x={36} /></G>
+      <G v="rise" i={1} shadow="soft"><Case x={372} /></G>
       <Pulse cx={240} cy={136} rx={130} ry={88} i={5} />
-      <G v="pop" i={3}>
+      <G v="pop" i={3} shadow="drop">
         <rect x="168" y="94" width="144" height="82" rx="2" fill={`url(#${id('screen')})`} />
         <path d="M180 170 L250 100 H262 L192 170 Z" fill="#fff" opacity="0.05" />
         <rect x="198" y="184" width="84" height="6" rx="3" fill={p.dark} />
       </G>
-      <G v="slide" i={2}>
+      <G v="slide" i={2} shadow="drop">
         <rect x="116" y="258" width="248" height="6" rx="3" fill="#000" opacity="0.07" />
-        <rect x="112" y="222" width="256" height="32" rx="2" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
+        <rect x="112" y="222" width="256" height="32" rx="2" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
         {Array.from({ length: 30 }, (_, k) => <rect key={k} x={118 + k * 8.2} y="226" width="1" height="24" fill={p.bodyShade} />)}
       </G>
       <G v="pop" i={4}>
@@ -407,7 +479,7 @@ function MediaWall() {
 }
 
 function Tile() {
-  const { p } = useArt();
+  const { p, f } = useArt();
   const rows = 14;
   const tiles: { x: number; y: number; r: number }[] = [];
   for (let r = 0; r < rows; r++) {
@@ -434,7 +506,7 @@ function Tile() {
       <G v="pop" i={8}>
         <rect x="290" y="112" width="96" height="58" rx="2" fill={p.niche} />
         <rect x="290" y="112" width="96" height="6" fill="#000" opacity="0.06" />
-        <rect x="290" y="164" width="96" height="6" fill={p.counter} />
+        <rect x="290" y="164" width="96" height="6" fill={f.counter} />
         <rect x="304" y="132" width="14" height="32" rx="4" fill="#f4f1ec" />
         <rect x="322" y="138" width="14" height="26" rx="4" fill={p.accentSoft} />
         <rect x="340" y="128" width="12" height="36" rx="4" fill="#cdbfae" />
@@ -444,14 +516,14 @@ function Tile() {
         <path d="M84 304 V282 H118 V304 Z" fill="#9aa5a9" />
         <rect x="80" y="278" width="42" height="5" rx="2" fill="#7f8a8e" />
         <path d="M130 304 l16 -10 h28 l-4 10 z" fill={p.metal} />
-        <path d="M150 294 l6 -14 h6 l-4 14" fill={p.wood} />
+        <path d="M150 294 l6 -14 h6 l-4 14" fill={f.wood} />
       </G>
     </>
   );
 }
 
 function Bathroom() {
-  const { p, id } = useArt();
+  const { p, id, f } = useArt();
   return (
     <>
       <G v="fade" i={0}>
@@ -485,7 +557,7 @@ function Bathroom() {
       </g>
       <G v="pop" i={2}>
         <rect x="196" y="150" width="50" height="34" rx="1" fill={p.niche} />
-        <rect x="196" y="180" width="50" height="4" fill={p.counter} />
+        <rect x="196" y="180" width="50" height="4" fill={f.counter} />
         <rect x="204" y="160" width="10" height="20" rx="3" fill="#f4f1ec" />
         <rect x="218" y="164" width="10" height="16" rx="3" fill={p.accentSoft} />
       </G>
@@ -494,16 +566,15 @@ function Bathroom() {
         <path d="M70 280 L190 40 M96 280 L206 60" stroke="#fff" strokeWidth="3" opacity="0.35" />
         <rect x="256" y="20" width="5" height="284" fill={p.hardware} />
       </G>
-      <G i={4}>
+      <G i={4} shadow="drop">
         <rect x="296" y="252" width="140" height="6" rx="3" fill="#000" opacity="0.06" />
-        <rect x="290" y="196" width="152" height="8" rx="1" fill={p.counter} />
-        <rect x="294" y="204" width="144" height="44" rx="1" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
+        <rect x="290" y="196" width="152" height="8" rx="1" fill={f.counter} />
+        <rect x="294" y="204" width="144" height="44" rx="1" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
         <rect x="350" y="210" width="32" height="2.5" rx="1.25" fill={p.hardware} />
         <path d="M344 186 H388 Q388 196 376 196 H356 Q344 196 344 186 Z" fill="#fbfaf7" stroke={p.line} strokeWidth="1.2" />
-        <rect x="360" y="166" width="12" height="5" rx="2" fill={p.hardware} />
-        <path d="M366 169 V174 Q366 179 372 179" fill="none" stroke={p.hardware} strokeWidth="3" strokeLinecap="round" />
+        <path d="M396 196 V178 Q396 173 391 173 H382 V177" fill="none" stroke={p.hardware} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </G>
-      <G v="pop" i={5}>
+      <G v="pop" i={5} shadow="soft">
         <rect x="328" y="58" width="76" height="100" rx="38" fill={p.hardware} />
         <rect x="331" y="61" width="70" height="94" rx="35" fill={`url(#${id('mirror')})`} />
         <path d="M346 92 L366 72" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
@@ -514,7 +585,7 @@ function Bathroom() {
 }
 
 function Closet() {
-  const { p } = useArt();
+  const { p, f } = useArt();
   const tones = ['#c9b8a3', '#8a9a8b', '#e4ddd1', '#5d6066', '#b48b6a', '#d6c9b8'];
   const Garment = ({ x, c, h }: { x: number; c: string; h: number }) => (
     <g>
@@ -524,8 +595,8 @@ function Closet() {
   );
   return (
     <>
-      <G i={0}>
-        <rect x="56" y="34" width="368" height="270" rx="2" fill={p.body} stroke={p.bodyShade} strokeWidth="1.5" />
+      <G i={0} shadow="drop">
+        <rect x="56" y="34" width="368" height="270" rx="2" fill={f.front} stroke={p.bodyShade} strokeWidth="1.5" />
         {[[64, 116], [188, 104], [300, 116]].map(([x, w]) => <rect key={x} x={x} y="42" width={w} height="254" fill={p.interior} />)}
       </G>
       <Glow x={64} y={42} w={116} h={36} i={1} />

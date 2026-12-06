@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Logo } from './Flame';
+import { Logo } from './Brand';
 import { BUSINESS, SERVICES } from '@/lib/catalog';
 
 export default function Footer() {

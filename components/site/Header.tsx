@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Menu, Phone, X } from 'lucide-react';
-import { Logo } from './Flame';
+import { Logo } from './Brand';
 import { BUSINESS } from '@/lib/catalog';
 
 const NAV = [

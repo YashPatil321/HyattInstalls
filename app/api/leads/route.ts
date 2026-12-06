@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { parseLeadInput } from '@/lib/validate';
 import { createLead } from '@/lib/store';
 import { notifyNewLead } from '@/lib/notify';
+import { verifyCaptcha } from '@/lib/captcha';
 
 /** The quote request form on the public site. */
 
@@ -23,6 +24,9 @@ export async function POST(req: Request) {
 
   const parsed = parseLeadInput(body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  if (!(await verifyCaptcha(body?.captcha, ip))) {
+    return NextResponse.json({ error: "That check didn't match. Please try the new one below.", captcha: true }, { status: 400 });
+  }
   try {
     const lead = await createLead(parsed.lead, { source: 'website', actor: 'website' });
     await notifyNewLead(lead);

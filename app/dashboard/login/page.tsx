@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
-import { Logo } from '@/components/site/Flame';
+import { Logo } from '@/components/site/Brand';
 
 export default function Login() {
   const [password, setPassword] = useState('');

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
 import { isOwner } from '@/lib/auth';
-import { Logo } from '@/components/site/Flame';
+import { Logo } from '@/components/site/Brand';
 import GalleryManager from '@/components/dashboard/GalleryManager';
 
 export const dynamic = 'force-dynamic';

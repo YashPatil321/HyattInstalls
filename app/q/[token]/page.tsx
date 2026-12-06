@@ -4,7 +4,7 @@ import { addEvent, getLead, getQuoteByToken, updateQuote } from '@/lib/store';
 import { BUSINESS, DEFAULT_TERMS } from '@/lib/catalog';
 import QuoteDocument from '@/components/quote/QuoteDocument';
 import QuoteDecision from '@/components/quote/QuoteDecision';
-import { Logo } from '@/components/site/Flame';
+import { Logo } from '@/components/site/Brand';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your quote', robots: { index: false, follow: false } };

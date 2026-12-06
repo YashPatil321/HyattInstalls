@@ -63,3 +63,9 @@ Owner → Dashboard → **Gallery**: drag in photos (resized in the browser), ta
 - Until then the site shows SolidHauz cabinet renders.
 
 Storage: run `supabase/migrations/0002_gallery.sql`. It creates the `gallery_photos` table and a public `gallery` storage bucket. Without Supabase (dev), files go to `.data/uploads`.
+
+## Spam protection on the quote form
+
+Every request must pass a check. Out of the box it's a small math question. The answer is signed server-side with `SESSION_SECRET` and each challenge works once.
+
+For Cloudflare Turnstile instead, add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Both are free from the Cloudflare dashboard.

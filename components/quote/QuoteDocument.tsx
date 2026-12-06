@@ -1,5 +1,5 @@
 import { BUSINESS, money, quoteTotals, type Lead, type Quote } from '@/lib/catalog';
-import { FlameMark } from '@/components/site/Flame';
+import { Mark } from '@/components/site/Brand';
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/Los_Angeles' }) : '—');
 
@@ -13,7 +13,7 @@ export default function QuoteDocument({ quote, lead }: { quote: Quote; lead: Pic
         <header className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
-              <FlameMark className="h-6 w-6" />
+              <Mark className="h-6 w-6" />
               <span className="text-[16px] font-semibold tracking-[-0.02em]">{BUSINESS.name}</span>
             </div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">

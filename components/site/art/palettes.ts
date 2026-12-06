@@ -28,6 +28,8 @@ export interface Palette {
   grout: string;
   niche: string;
   shaker?: boolean;
+  /** Wood-grain texture on the cabinet fronts. */
+  grain?: boolean;
 }
 
 const base = {
@@ -51,6 +53,7 @@ const base = {
 export const PALETTES = {
   oak: {
     ...base,
+    grain: true,
     body: '#dcc6a6',
     bodyShade: '#c8ae8b',
     interior: '#efe6d8',
@@ -58,8 +61,8 @@ export const PALETTES = {
     counterEdge: '#e3ddd3',
     splash: '#efe9e0',
     hardware: '#2a2622',
-    hood: '#ece6dd',
-    hoodShade: '#ddd5ca',
+    hood: '#e4dcd0',
+    hoodShade: '#d3c9bb',
     wood: '#cfa97f',
     woodShade: '#b58e64',
   },
@@ -128,3 +131,10 @@ export const STYLES: { key: PaletteKey; name: string; mood: string; details: str
   { key: 'midnight', name: 'Midnight', mood: 'Deep charcoal fronts with brass and a light top. Moody without feeling dark.', details: ['Charcoal matte fronts', 'Aged brass hardware', 'Light stone top', 'Walnut accents'] },
   { key: 'white', name: 'Gallery white', mood: 'Crisp white slab doors with a dark top for contrast. Bright, clean and modern.', details: ['White slab fronts', 'Slim black pulls', 'Dark honed top', 'Oak open shelving'] },
 ];
+
+/** Lighten (amt > 0) or darken (amt < 0) a hex colour by mixing toward white or black. */
+export function shade(hex: string, amt: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(amt > 0 ? v + (255 - v) * amt : v * (1 + amt)));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}

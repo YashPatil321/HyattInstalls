@@ -9,7 +9,7 @@ import Reveal from '@/components/site/Reveal';
 import Shot from '@/components/site/Shot';
 import StyleExplorer from '@/components/site/StyleExplorer';
 import Art, { type Scene } from '@/components/site/art/Art';
-import { FlameMark } from '@/components/site/Flame';
+import { Mark } from '@/components/site/Brand';
 import { BUSINESS, SERVICES } from '@/lib/catalog';
 import { listPhotosSafe, photoFor } from '@/lib/gallery';
 
@@ -105,7 +105,7 @@ export default async function Home() {
               </div>
             </div>
             <div className="animate-rise absolute -bottom-6 right-4 flex items-center gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-[0_20px_40px_-20px_rgba(28,25,23,0.35)] backdrop-blur [animation-delay:800ms] sm:right-6">
-              <FlameMark className="h-7 w-7" />
+              <Mark className="h-7 w-7" />
               <div>
                 <p className="text-[13.5px] font-medium">Install partner of {BUSINESS.partner}</p>
                 <p className="text-[12px] text-ink-3">Custom cabinetry, set by our crew</p>
@@ -225,7 +225,7 @@ export default async function Home() {
       <section className="border-t border-line bg-bone py-24 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 sm:px-8 md:grid-cols-2">
           <Reveal className="relative aspect-[5/4] overflow-hidden rounded-[28px] border border-line bg-white">
-            <Image src="/img/render-vanity.webp" alt="A SolidHauz custom vanity" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-10" />
+            <Image src="/img/render-kitchen.webp" alt="A SolidHauz custom kitchen" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain p-8 sm:p-12" />
           </Reveal>
           <Reveal>
             <Eyebrow>Our partner</Eyebrow>
@@ -310,7 +310,7 @@ export default async function Home() {
         <div className="animate-glow absolute -bottom-40 left-1/2 h-80 w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(234,88,12,0.5),transparent_70%)] blur-2xl" />
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 sm:px-8">
           <div className="flex items-center gap-4">
-            <FlameMark className="h-10 w-10" />
+            <Mark className="h-11 w-11" dark />
             <p className="font-serif text-[34px] leading-tight sm:text-[44px]">Ready when you are.</p>
           </div>
           <a href="#quote" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-medium text-ink transition-transform hover:-translate-y-0.5">

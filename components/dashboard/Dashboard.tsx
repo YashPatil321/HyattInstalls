@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
 import { CalendarDays, ExternalLink, FileText, Inbox, LayoutGrid, List, LogOut, Plus, Search, TrendingUp, Users } from 'lucide-react';
-import { Logo } from '@/components/site/Flame';
+import { Logo } from '@/components/site/Brand';
 import { money, pipelineTotals, quoteTotals, serviceLabel, STAGES, type Lead, type Quote, type Stage } from '@/lib/catalog';
 import { ago, Button, cx, QUOTE_TONE, SourceChip, STAGE_DOT, STAGE_TONE, when } from './ui';
 import LeadDrawer from './LeadDrawer';

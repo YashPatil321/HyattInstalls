@@ -1,16 +1,69 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, Check, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { SERVICES } from '@/lib/catalog';
 
 const TIMELINES = ['As soon as possible', 'Within a month', '1–3 months', 'Just planning'];
+
+type Challenge = { mode: 'math'; question: string; token: string } | { mode: 'turnstile'; siteKey: string };
+
+declare global {
+  interface Window {
+    turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id?: string) => void };
+  }
+}
+
+/** Load Cloudflare Turnstile once, only when the site is set up for it. */
+function loadTurnstile(): Promise<void> {
+  if (window.turnstile) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error('Could not load the security check.'));
+    document.head.appendChild(el);
+  });
+}
 
 export default function QuoteForm({ defaultService = '' }: { defaultService?: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
   const [service, setService] = useState(defaultService);
   const [timeline, setTimeline] = useState('');
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [answer, setAnswer] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const widget = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setAnswer('');
+    setTurnstileToken('');
+    if (widgetId.current && window.turnstile) {
+      window.turnstile.reset(widgetId.current);
+      return;
+    }
+    const res = await fetch('/api/captcha', { cache: 'no-store' }).catch(() => null);
+    if (res?.ok) setChallenge(await res.json());
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+
+  useEffect(() => {
+    if (challenge?.mode !== 'turnstile' || !widget.current || widgetId.current) return;
+    loadTurnstile()
+      .then(() => {
+        if (!widget.current || !window.turnstile) return;
+        widgetId.current = window.turnstile.render(widget.current, {
+          sitekey: challenge.siteKey,
+          theme: 'light',
+          callback: (t: string) => setTurnstileToken(t),
+          'expired-callback': () => setTurnstileToken(''),
+        });
+      })
+      .catch((e) => setError(e.message));
+  }, [challenge]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,10 +74,18 @@ export default function QuoteForm({ defaultService = '' }: { defaultService?: st
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, service, timeline }),
+        body: JSON.stringify({
+          ...data,
+          service,
+          timeline,
+          captcha: challenge?.mode === 'math' ? { token: challenge.token, answer } : { turnstile: turnstileToken },
+        }),
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'Could not send your request.');
+      if (!res.ok) {
+        if (body.captcha) refresh();
+        throw new Error(body.error || 'Could not send your request.');
+      }
       setState('done');
     } catch (err: any) {
       setError(err.message);
@@ -79,9 +140,35 @@ export default function QuoteForm({ defaultService = '' }: { defaultService?: st
         </div>
       </fieldset>
 
+      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3">
+        <ShieldCheck className="h-5 w-5 shrink-0 text-ember" strokeWidth={1.7} />
+        {challenge?.mode === 'turnstile' ? (
+          <div ref={widget} className="min-h-[65px]" />
+        ) : (
+          <>
+            <label htmlFor="captcha" className="text-[14px] text-ink-2">
+              Quick check: what is <span className="font-medium text-ink">{challenge ? challenge.question : '…'}</span>?
+            </label>
+            <input
+              id="captcha"
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
+              inputMode="numeric"
+              autoComplete="off"
+              required
+              style={{ width: 84 }}
+              className="input py-2 text-center"
+            />
+            <button type="button" onClick={refresh} className="rounded-full p-1.5 text-ink-3 hover:bg-bone hover:text-ink" title="New question" aria-label="New question">
+              <RefreshCw className="h-4 w-4" />
+            </button>
+          </>
+        )}
+      </div>
+
       {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-700">{error}</p>}
 
-      <button disabled={state === 'sending'} className="bg-fire group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium text-white transition-colors disabled:opacity-70">
+      <button disabled={state === 'sending' || !challenge || (challenge.mode === 'turnstile' && !turnstileToken)} className="bg-fire group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-medium text-white transition-colors disabled:opacity-70">
         {state === 'sending' && <Loader2 className="h-4 w-4 animate-spin" />}
         Send my request
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
