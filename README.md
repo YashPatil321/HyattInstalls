@@ -1,6 +1,6 @@
-# Hyatt Installs
+# SmartHome Residential
 
-Website and lead pipeline for Hyatt Installs, the install partner for SolidHauz.
+Website and lead pipeline for SmartHome Residential, the install partner for SolidHauz.
 Kitchen and cabinet installs, floating shelves, vanities, entertainment centers,
 tile and full bathroom renovations.
 
@@ -17,13 +17,13 @@ One Next.js app:
 
 ## The SolidHauz connection
 
-- **SolidHauz → Hyatt:** SolidHauz posts a lead to `POST /api/partner/leads` with
+- **SolidHauz → SmartHome:** SolidHauz posts a lead to `POST /api/partner/leads` with
   `Authorization: Bearer <PARTNER_API_KEY>` and
   `{ external_id, name, phone, email, address, zip, service, message, note, sent_by }`.
   It shows up on the board tagged **SolidHauz**. Re-sending the same `external_id`
   returns the existing lead instead of making a duplicate.
   `GET /api/partner/leads?external_id=…` returns where it stands.
-- **Hyatt → SolidHauz:** stage moves, quotes sent and accepted, and install dates on
+- **SmartHome → SolidHauz:** stage moves, quotes sent and accepted, and install dates on
   SolidHauz leads are posted to `SOLIDHAUZ_WEBHOOK_URL` with the same key, so the
   SolidHauz team sees progress on their side.
 
@@ -41,7 +41,7 @@ Quoted; the customer accepting it moves it to Scheduled and sets the job value.
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev        # http://localhost:3000, dashboard password "hyatt" in dev
+npm run dev        # http://localhost:3000, dashboard password "smarthome" in dev
 ```
 
 Without Supabase settings, development stores data in `.data/db.json`. Production

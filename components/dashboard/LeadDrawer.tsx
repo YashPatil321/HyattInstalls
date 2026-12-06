@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Eye, FileText, Loader2, Mail, MapPin, MessageSquare, Pencil, Phone, Plus, Send, Trash2, X } from 'lucide-react';
-import { money, quoteTotals, serviceLabel, SERVICES, STAGES, type Lead, type LeadEvent, type Quote, type Stage } from '@/lib/catalog';
+import { BUSINESS, money, quoteTotals, serviceLabel, SERVICES, STAGES, type Lead, type LeadEvent, type Quote, type Stage } from '@/lib/catalog';
 import { ago, Button, cx, Field, QUOTE_TONE, SourceChip, STAGE_DOT, toLocalInput } from './ui';
 import QuoteEditor from './QuoteEditor';
 
@@ -71,7 +71,7 @@ export default function LeadDrawer({ id, emailReady, onClose, onChange }: { id: 
   }
 
   const lead = data?.lead;
-  const smsHref = (link: string) => lead?.phone ? `sms:${lead.phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(`Hi ${lead.name.split(' ')[0]}, here's your quote from Hyatt Installs: ${link}`)}` : null;
+  const smsHref = (link: string) => lead?.phone ? `sms:${lead.phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(`Hi ${lead.name.split(' ')[0]}, here's your quote from ${BUSINESS.name}: ${link}`)}` : null;
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-ink/20 backdrop-blur-[2px]" onClick={onClose}>

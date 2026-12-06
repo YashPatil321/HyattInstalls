@@ -105,7 +105,7 @@ export async function syncToSolidhauz(lead: Lead, event: string, detail?: string
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        partner: 'hyatt-installs',
+        partner: 'smarthome-residential',
         external_id: lead.external_id,
         installer_lead_id: lead.id,
         event,

@@ -1,11 +1,11 @@
 /**
- * What Hyatt Installs does, the stages of the lead pipeline, and the shapes the
+ * What SmartHome Residential does, the stages of the lead pipeline, and the shapes the
  * site, the dashboard and the API share. Pure data: safe in the browser.
  */
 
 export const BUSINESS = {
-  name: 'Hyatt Installs',
-  short: 'Hyatt',
+  name: 'SmartHome Residential',
+  short: 'SmartHome',
   tagline: 'Kitchens, cabinets & bathrooms — installed right the first time.',
   phone: process.env.NEXT_PUBLIC_BUSINESS_PHONE || '',
   email: process.env.NEXT_PUBLIC_BUSINESS_EMAIL || '',

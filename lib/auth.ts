@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server';
  * cookie for 30 days. Partner API calls (SolidHauz) use PARTNER_API_KEY instead.
  */
 
-export const COOKIE = 'hyatt_session';
+export const COOKIE = 'shr_session';
 const DAYS = 30;
 
 function secret() {
@@ -21,7 +21,7 @@ function secret() {
 export function dashboardPassword(): string | null {
   const p = process.env.DASHBOARD_PASSWORD;
   if (p) return p;
-  return process.env.NODE_ENV === 'production' ? null : 'hyatt';
+  return process.env.NODE_ENV === 'production' ? null : 'smarthome';
 }
 
 export function safeEqual(a: string, b: string) {

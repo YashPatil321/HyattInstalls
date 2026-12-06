@@ -1,4 +1,4 @@
-/** The Hyatt flame mark: two tongues of fire that flicker out of step. */
+/** The SmartHome Residential flame mark: two tongues of fire that flicker out of step. */
 export function FlameMark({ className = 'h-7 w-7' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
@@ -28,7 +28,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
     <span className="inline-flex items-center gap-2">
       <FlameMark />
       <span className={`text-[17px] font-semibold tracking-[-0.02em] ${dark ? 'text-white' : 'text-ink'}`}>
-        Hyatt<span className="font-normal text-ink-3"> Installs</span>
+        SmartHome<span className="font-normal text-ink-3"> Residential</span>
       </span>
     </span>
   );

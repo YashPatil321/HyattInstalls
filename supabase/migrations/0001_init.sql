@@ -1,4 +1,4 @@
--- Hyatt Installs: leads, their timelines, and quotes.
+-- SmartHome Residential: leads, their timelines, and quotes.
 -- Server-only: RLS is on with no policies, so only the service role key
 -- (used by the Next.js API routes) can read or write.
 
