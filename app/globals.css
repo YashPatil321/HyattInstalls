@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-paper: #faf8f5;
+  --color-bone: #f3efe8;
+  --color-line: #e9e3da;
+  --color-ink: #17130f;
+  --color-ink-2: #4a423a;
+  --color-ink-3: #8a8178;
+  --color-ember: #f05a1a;
+  --color-ember-2: #ff8a3d;
+  --color-flame: #ffb347;
+  --color-coal: #1d1915;
+
+  --animate-flicker: flicker 2.4s ease-in-out infinite;
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-heat: heat 9s ease-in-out infinite;
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; transform: scaleY(1) skewX(0deg); }
+    25% { opacity: 0.86; transform: scaleY(1.08) skewX(-2deg); }
+    50% { opacity: 0.95; transform: scaleY(0.94) skewX(1.5deg); }
+    75% { opacity: 0.88; transform: scaleY(1.05) skewX(-1deg); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes heat {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(4%, -6%, 0) scale(1.08); }
+    66% { transform: translate3d(-5%, 3%, 0) scale(0.96); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: #ffd9c2;
+  color: var(--color-ink);
+}
+
+/* The fire gradient used on accents, buttons and headline words. */
+.text-fire {
+  background: linear-gradient(100deg, #e1420f 0%, #f05a1a 30%, #ff8a3d 60%, #ffb347 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fire-shift 6s ease-in-out infinite;
+}
+@keyframes fire-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.bg-fire {
+  background: linear-gradient(135deg, #e8480f 0%, #f05a1a 40%, #ff8a3d 100%);
+}
+
+/* Card that glows like a coal where the pointer is (set --mx/--my in JS). */
+.ember-card {
+  position: relative;
+  isolation: isolate;
+}
+.ember-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 138, 61, 0.16), transparent 60%);
+}
+.ember-card:hover::before {
+  opacity: 1;
+}
+
+.grain::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  padding: 0.75rem 0.95rem;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder {
+  color: #b2a99f;
+}
+.input:focus {
+  border-color: var(--color-ember-2);
+  box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
